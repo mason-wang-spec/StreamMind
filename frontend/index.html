@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StreamMind 视觉整理助手</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="logo-area">
+          <div class="logo-sparkle">✨</div>
+          <div>
+            <h1>StreamMind</h1>
+            <p>用大模型帮你快速整理截图信息</p>
+          </div>
+        </div>
+        <nav>
+          <a href="#features">功能亮点</a>
+          <a href="#workflow">工作流</a>
+          <a href="https://platform.openai.com/" target="_blank">模型能力</a>
+        </nav>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <div class="hero-text">
+            <h2>拖入截图，剩下交给 StreamMind</h2>
+            <p>
+              上传任意截图、原型图或报表，大模型会自动分析重点信息，并输出结构化总结，帮助你高效整理灵感与需求。
+            </p>
+            <div class="hero-cta">
+              <button id="upload-button" class="primary">选择截图</button>
+              <button id="sample-button" class="ghost">使用示例截图</button>
+            </div>
+            <ul class="hero-highlights">
+              <li>📌 自动提取要点与待办</li>
+              <li>🧠 支持自定义提示词</li>
+              <li>🗂️ 导出可复用结构</li>
+            </ul>
+          </div>
+          <div class="upload-card" id="drop-area">
+            <input type="file" id="file-input" accept="image/*" hidden />
+            <div class="upload-placeholder">
+              <div class="placeholder-icon">📸</div>
+              <h3>拖拽截图到此处</h3>
+              <p>支持 PNG/JPEG，或点击“选择截图”按钮</p>
+            </div>
+            <div class="preview" id="preview" hidden>
+              <img id="preview-image" alt="已选择的截图" />
+              <button class="remove" id="remove-button">重新选择</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="prompt-panel">
+          <label for="prompt">给大模型的提示词（可选）</label>
+          <textarea
+            id="prompt"
+            rows="4"
+            placeholder="例如：请帮我提炼关键数据、列出需要跟进的事项。"
+          ></textarea>
+          <button id="analyze-button" class="primary full-width">开始分析截图</button>
+          <p class="disclaimer">
+            温馨提示：需要在后端配置 OPENAI_API_KEY，模型默认使用 gpt-4o-mini，可在环境变量中自定义。
+          </p>
+        </section>
+
+        <section class="analysis" id="analysis-section" hidden>
+          <div class="analysis-header">
+            <h3>分析结果</h3>
+            <div class="status-pill" id="analysis-status">等待中...</div>
+          </div>
+          <div class="analysis-output" id="analysis-output"></div>
+        </section>
+
+        <section class="info-grid" id="features">
+          <article>
+            <h4>智能摘要</h4>
+            <p>自动生成摘要、重点与疑问，帮助你快速了解截图内容。</p>
+          </article>
+          <article>
+            <h4>结构化导出</h4>
+            <p>按照会议纪要或需求文档的格式输出，可直接粘贴到团队工具。</p>
+          </article>
+          <article>
+            <h4>上下文提示</h4>
+            <p>支持提示词定制，让模型在你的上下文中给出更精准的建议。</p>
+          </article>
+        </section>
+
+        <section class="workflow" id="workflow">
+          <h3>理想工作流</h3>
+          <ol>
+            <li>截图或导出图片，拖入 StreamMind</li>
+            <li>补充问题或目标描述，提交给大模型</li>
+            <li>获取结构化总结，将结果同步到团队协作工具</li>
+          </ol>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p>© 2024 StreamMind · 由视觉大模型驱动的信息整理助手</p>
+      </footer>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,65 @@
+name: Package releases
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+jobs:
+  package:
+    name: Package ${{ matrix.os }} build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            archive: StreamMind-windows.zip
+          - os: macos-latest
+            archive: StreamMind-macos.zip
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Byte-compile backend sources
+        run: python -m compileall backend
+
+      - name: Create package structure (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force package -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Path package | Out-Null
+          Copy-Item -Path backend -Destination package -Recurse
+          Copy-Item -Path frontend -Destination package -Recurse
+          Copy-Item -Path README.md -Destination package
+          Copy-Item -Path requirements.txt -Destination package
+          Compress-Archive -Path package/* -DestinationPath "${{ matrix.archive }}" -Force
+
+      - name: Create package structure (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          rm -rf package
+          mkdir -p package
+          cp -R backend package/
+          cp -R frontend package/
+          cp README.md requirements.txt package/
+          (cd package && zip -r "../${{ matrix.archive }}" .)
+
+      - name: Upload workflow artifact
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archive }}
+          path: ${{ matrix.archive }}
+
+      - name: Attach asset to release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.archive }}
